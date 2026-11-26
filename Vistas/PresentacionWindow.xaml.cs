@@ -24,8 +24,17 @@ namespace Vistas
             if (File.Exists(ruta))
             {
                 reproductor = new MediaPlayer();
+                reproductor.Volume = 1.0;
+
+                reproductor.MediaOpened += reproductor_MediaOpened;
+                reproductor.MediaFailed += reproductor_MediaFailed;
+
                 reproductor.Open(new Uri(ruta, UriKind.Absolute));
-                reproductor.Play();
+            }
+            else
+            {
+                MessageBox.Show("No se encontró el audio en:\n" + ruta,
+                    "Audio", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             temporizador = new DispatcherTimer();
@@ -60,6 +69,19 @@ namespace Vistas
                 reproductor.Stop();
                 reproductor.Close();
             }
+        }
+        private void reproductor_MediaOpened(object sender, EventArgs e)
+        {
+            reproductor.Play();
+        }
+
+        private void reproductor_MediaFailed(object sender, ExceptionEventArgs e)
+        {
+            MessageBox.Show("No se pudo reproducir el audio.\n" +
+                e.ErrorException.Message,
+                "Error de audio",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 }
